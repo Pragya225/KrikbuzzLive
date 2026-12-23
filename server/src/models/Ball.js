@@ -21,9 +21,11 @@ const ballSchema = new mongoose.Schema(
       default: null,
     },
     isLegal: { type: Boolean, default: true },
-
     wicket: {
-      type: { kind: String, playerOut: String },
+      type: new mongoose.Schema(
+        { kind: String, playerOut: String },
+        { _id: false },
+      ),
       default: null,
     },
 
