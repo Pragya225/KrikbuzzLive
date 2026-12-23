@@ -50,6 +50,7 @@ async function playNextBall() {
       cycle: { $lte: cycle - KEEP_CYCLES },
     });
   }
+  return saved.toObject();
 }
 
 // calls are chained so two balls can never be generated at the same time
