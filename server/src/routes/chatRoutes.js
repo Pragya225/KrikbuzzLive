@@ -5,6 +5,7 @@ import User from "../models/User.js";
 import { requireAuth } from "../middleware/auth.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { broadcast } from "../realtime/hub.js";
+import { isAbusive } from "../ai/moderation.js";
 
 const router = Router();
 const chatLimit = rateLimit({ limit: 5, windowMs: 10000 });
@@ -34,7 +35,9 @@ router.post("/:id/chat", requireAuth, chatLimit, async (req, res) => {
   }
   const user = await User.findById(req.user.id).lean();
   if (!user) return res.status(401).json({ error: "User no longer exists" });
-
+  if (await isAbusive(text)) {
+    return res.status(422).json({ error: "Message blocked by moderation" });
+  }
   const saved = await ChatMessage.create({
     matchId: req.params.id,
     userId: user._id,
