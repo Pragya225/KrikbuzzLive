@@ -2,6 +2,7 @@
 import Ball from "../models/Ball.js";
 import Match from "../models/Match.js";
 import { generateMatch, TEAMS } from "./script.js";
+import { scoreOver } from "../services/scoring.js";
 
 const MATCH_ID = "demo";
 const KEEP_CYCLES = 20; // older games are deleted so the database stays small
@@ -16,6 +17,26 @@ async function loadSeq() {
     .sort({ seq: -1 })
     .lean();
   seq = last?.seq ?? 0;
+}
+
+// scores the over if ball number "n" (a seq) was its last delivery
+async function scoreIfOverEnded(n) {
+  if (n === 0) return;
+  const last = script[(n - 1) % script.length];
+  const next = script[n % script.length];
+  if (last.over === next.over && last.innings === next.innings) return;
+
+  const cycle = Math.floor((n - 1) / script.length) + 1;
+  try {
+    await scoreOver({
+      matchId: MATCH_ID,
+      cycle,
+      innings: last.innings,
+      over: last.over,
+    });
+  } catch (err) {
+    console.error("Scoring failed:", err.message);
+  }
 }
 
 async function playNextBall() {
@@ -43,6 +64,7 @@ async function playNextBall() {
   }
   seq += 1;
   onBall(saved.toObject());
+  await scoreIfOverEnded(seq);
 
   if (seq % script.length === 1 && cycle > KEEP_CYCLES) {
     await Ball.deleteMany({
@@ -69,6 +91,7 @@ export async function startSimulator(options) {
     { upsert: true },
   );
   await loadSeq();
+  await scoreIfOverEnded(seq); // catch up if the server stopped before scoring
 
   const interval = Number(process.env.BALL_INTERVAL_MS) || 2500;
   const loop = async () => {
