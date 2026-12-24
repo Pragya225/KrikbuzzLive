@@ -179,7 +179,9 @@ main > p[role="status"] {
 
 .scoreboard,
 .prediction,
-.feed {
+.feed,
+.chat,
+.leaderboard {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -259,4 +261,65 @@ main > p[role="status"] {
   color: var(--muted);
   font-size: 0.92rem;
   overflow-wrap: anywhere;
+}
+
+/* ---------- chat ---------- */
+.chat > * + * {
+  margin-top: 0.6rem;
+}
+.chat ul {
+  list-style: none;
+  height: 14rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+.chat li {
+  padding: 0.25rem 0;
+}
+.chat form {
+  display: flex;
+  gap: 0.5rem;
+}
+.chat input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- leaderboard ---------- */
+.leaderboard > * + * {
+  margin-top: 0.6rem;
+}
+.leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.leaderboard th,
+.leaderboard td {
+  text-align: left;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.leaderboard th:last-child,
+.leaderboard td:last-child {
+  text-align: right;
+}
+.leaderboard tr.me {
+  background: #e7f2ee;
+  font-weight: 700;
 }

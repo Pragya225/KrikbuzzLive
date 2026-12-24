@@ -2,10 +2,13 @@ import { useMatchSocket } from "../hooks/useMatchSocket.js";
 import Scoreboard from "../components/Scoreboard.jsx";
 import BallFeed from "../components/BallFeed.jsx";
 import PredictionCard from "../components/PredictionCard.jsx";
+import Chat from "../components/Chat.jsx";
+import Leaderboard from "../components/Leaderboard.jsx";
+import AskMatch from "../components/AskMatch.jsx";
 
 export default function MatchCentre({ matchId }) {
-  const { balls, status, retry } = useMatchSocket(matchId);
-
+  const { balls, chat, status, retry } = useMatchSocket(matchId);
+  const latest = balls.at(-1);
   if (status === "loading") return <p role="status">Loading match...</p>;
   if (status === "error") {
     return (
@@ -23,6 +26,14 @@ export default function MatchCentre({ matchId }) {
       <p role="status">{status === "live" ? "Live" : "Reconnecting..."}</p>
       <Scoreboard balls={balls} />
       <PredictionCard matchId={matchId} latest={balls.at(-1)} />
+      <AskMatch matchId={matchId} />
+      <Leaderboard
+        matchId={matchId}
+        refreshKey={
+          latest && `${latest.cycle}-${latest.innings}-${latest.over}`
+        }
+      />
+      <Chat matchId={matchId} messages={chat} />
       <BallFeed balls={balls} />
     </>
   );
