@@ -1,5 +1,7 @@
 // One line of commentary per ball, added AFTER the ball is already live.
-// The demo match repeats, so lines are generated in batches and cached.
+// The demo match repeats, so lines are generated in batches and saved,
+// which means a server restart does not spend the LLM quota again.
+import mongoose from "mongoose";
 import Ball from "../models/Ball.js";
 import { broadcast } from "../realtime/hub.js";
 import { generateMatch, TEAMS } from "../simulator/script.js";
@@ -7,6 +9,14 @@ import { askLLM } from "./llm.js";
 
 const BATCH_SIZE = 10;
 const RETRY_AFTER_MS = 60000;
+const PAUSE_AFTER_429_MS = 5 * 60000;
+
+// _id is the position of the ball in the match script
+const Line = mongoose.model(
+  "CommentaryLine",
+  new mongoose.Schema({ _id: Number, text: String }),
+);
+let pausedUntil = 0; // set when the LLM says we are over the limit
 
 const script = generateMatch();
 const players = TEAMS.flatMap((team) => team.players);
@@ -97,10 +107,21 @@ async function generateBatch(number) {
   const start = number * BATCH_SIZE;
   const balls = script.slice(start, start + BATCH_SIZE);
 
+  const saved = await Line.find({
+    _id: { $gte: start, $lt: start + balls.length },
+  }).lean();
+  if (saved.length) {
+    for (const { _id, text } of saved) {
+      if (isGrounded(text, script[_id])) cache.set(_id, text);
+    }
+    return;
+  }
+  if (Date.now() < pausedUntil) throw new Error("LLM paused after rate limit");
+
   const reply = await askLLM({
     system: SYSTEM_PROMPT,
     user: JSON.stringify(balls.map(facts)),
-    maxTokens: 2000,
+    maxTokens: 1200,
     timeoutMs: 10000,
   });
   const lines = JSON.parse(
@@ -111,11 +132,25 @@ async function generateBatch(number) {
   balls.forEach((ball, i) => {
     if (isGrounded(lines[i], ball)) cache.set(start + i, lines[i].trim());
   });
+
+  const writes = balls
+    .map((_, i) => start + i)
+    .filter((index) => cache.has(index))
+    .map((index) => ({
+      updateOne: {
+        filter: { _id: index },
+        update: { text: cache.get(index) },
+        upsert: true,
+      },
+    }));
+  if (writes.length) await Line.bulkWrite(writes);
 }
 
 function loadBatch(number) {
   if (!batches.has(number)) {
     const promise = generateBatch(number).catch((err) => {
+      if (err.message.includes("429"))
+        pausedUntil = Date.now() + PAUSE_AFTER_429_MS;
       console.error("Commentary fallback:", err.message);
       setTimeout(() => batches.delete(number), RETRY_AFTER_MS).unref();
     });

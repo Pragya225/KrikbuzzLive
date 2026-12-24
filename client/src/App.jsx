@@ -1,5 +1,6 @@
 import { useAuth } from "./context/AuthContext.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
+import MatchCentre from "./pages/MatchCentre.jsx";
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -18,7 +19,7 @@ export default function App() {
         </div>
       </header>
       <main>
-        <p>Match centre is coming next.</p>
+        <MatchCentre matchId="demo" />
       </main>
     </>
   );
