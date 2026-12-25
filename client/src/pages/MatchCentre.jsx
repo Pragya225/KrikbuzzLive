@@ -13,15 +13,20 @@ export default function MatchCentre({ matchId }) {
   if (status === "loading") return <p role="status">Loading match...</p>;
   if (status === "error") {
     return (
-      <div role="alert">
-        <p>Could not load the match.</p>
-        <button type="button" onClick={retry}>
-          Retry
-        </button>
-      </div>
+      <>
+        <div role="alert">
+          <p>
+            Could not reach the server. Showing the last saved scorecard, if
+            there is one.
+          </p>
+          <button type="button" onClick={retry}>
+            Retry
+          </button>
+        </div>
+        <Scorecard matchId={matchId} refreshKey="offline" />
+      </>
     );
   }
-
   return (
     <>
       <p role="status">{status === "live" ? "Live" : "Reconnecting..."}</p>
