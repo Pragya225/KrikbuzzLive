@@ -30,24 +30,30 @@ export default function MatchCentre({ matchId }) {
   return (
     <>
       <p role="status">{status === "live" ? "Live" : "Reconnecting..."}</p>
-      <Scoreboard balls={balls} />
-      <PredictionCard matchId={matchId} latest={balls.at(-1)} />
-      <AskMatch matchId={matchId} />
-      <Leaderboard
-        matchId={matchId}
-        refreshKey={
-          latest && `${latest.cycle}-${latest.innings}-${latest.over}`
-        }
-      />
-      <Chat matchId={matchId} messages={chat} />
-      <Scorecard
-        matchId={matchId}
-        refreshKey={
-          latest &&
-          `${latest.cycle}-${latest.innings}-${latest.over}-${balls.filter((b) => b.wicket).length}`
-        }
-      />
-      <BallFeed balls={balls} />
+      <div className="layout">
+        <div className="col">
+          <Scoreboard balls={balls} />
+          <PredictionCard matchId={matchId} latest={latest} />
+          <BallFeed balls={balls} />
+          <Scorecard
+            matchId={matchId}
+            refreshKey={
+              latest &&
+              `${latest.cycle}-${latest.innings}-${latest.over}-${balls.filter((b) => b.wicket).length}`
+            }
+          />
+        </div>
+        <div className="col">
+          <AskMatch matchId={matchId} />
+          <Leaderboard
+            matchId={matchId}
+            refreshKey={
+              latest && `${latest.cycle}-${latest.innings}-${latest.over}`
+            }
+          />
+          <Chat matchId={matchId} messages={chat} />
+        </div>
+      </div>
     </>
   );
 }

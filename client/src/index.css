@@ -354,3 +354,86 @@ main > p[role="status"] {
   text-align: left;
   font-weight: 500;
 }
+/* ---------- polish ---------- */
+:root {
+  --bg: #eef2f1;
+  --brand: #0b6b4a;
+  --navy: #0d1f2d;
+}
+
+.topbar {
+  background: linear-gradient(90deg, var(--navy), var(--brand));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+main:not(.auth) {
+  width: min(100% - 1.5rem, 1080px);
+}
+
+.layout {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.scoreboard,
+.prediction,
+.feed,
+.chat,
+.leaderboard,
+.scorecard {
+  border: none;
+  box-shadow:
+    0 1px 3px rgb(13 31 45 / 0.1),
+    0 4px 14px rgb(13 31 45 / 0.06);
+}
+h2 {
+  letter-spacing: -0.01em;
+}
+
+.scoreboard {
+  background: linear-gradient(135deg, var(--navy), #0f5c45);
+  color: #fff;
+  border-top: none;
+}
+.score {
+  font-size: 3.2rem;
+  line-height: 1.1;
+  color: var(--accent);
+}
+.score span {
+  color: #d5e3dd;
+}
+
+.prediction {
+  border-left: 4px solid var(--accent);
+}
+
+.feed ol {
+  max-height: 26rem;
+  overflow-y: auto;
+}
+.result.four {
+  background: var(--brand);
+  color: #fff;
+}
+.result.six {
+  background: #6b3fb5;
+  color: #fff;
+}
+
+.leaderboard tbody tr:first-child td:first-child {
+  font-weight: 800;
+  color: #a86f00;
+}

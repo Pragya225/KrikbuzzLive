@@ -29,7 +29,7 @@ export default function BallFeed({ balls }) {
                 {ball.over - 1}.{ball.ball}
               </span>
               <span
-                className={ball.wicket ? "result wicket" : "result"}
+                className={`result ${ball.wicket ? "wicket" : ball.runs === 4 ? "four" : ball.runs === 6 ? "six" : ""}`}
                 role="img"
                 aria-label={result.label}
               >
