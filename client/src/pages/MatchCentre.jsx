@@ -5,6 +5,7 @@ import PredictionCard from "../components/PredictionCard.jsx";
 import Chat from "../components/Chat.jsx";
 import Leaderboard from "../components/Leaderboard.jsx";
 import AskMatch from "../components/AskMatch.jsx";
+import Scorecard from "../components/Scorecard.jsx";
 
 export default function MatchCentre({ matchId }) {
   const { balls, chat, status, retry } = useMatchSocket(matchId);
@@ -34,6 +35,14 @@ export default function MatchCentre({ matchId }) {
         }
       />
       <Chat matchId={matchId} messages={chat} />
+      <Scorecard
+        matchId={matchId}
+        refreshKey={
+          latest &&
+          `${latest.cycle}-${latest.innings}-${latest.over}-${balls.filter((b) => b.wicket).length}`
+        }
+      />
+      ;
       <BallFeed balls={balls} />
     </>
   );

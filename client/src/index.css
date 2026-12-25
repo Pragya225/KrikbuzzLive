@@ -323,3 +323,34 @@ main > p[role="status"] {
   background: #e7f2ee;
   font-weight: 700;
 }
+.scorecard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.scorecard summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.6rem 0;
+}
+.scorecard table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+.scorecard caption {
+  text-align: left;
+  color: var(--muted);
+}
+.scorecard th,
+.scorecard td {
+  padding: 0.35rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.scorecard th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
