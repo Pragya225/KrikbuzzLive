@@ -59,18 +59,41 @@ export async function classify(question) {
 
 // used when the LLM is down: only the clearest questions
 export function classifyByKeywords(question) {
-  const q = question
-    .trim()
+  let q = question
     .toLowerCase()
-    .replace(/[?.!]+$/, "");
-  const exact = [
+    .trim()
+    .replace(/[?.!]+$/, "")
+    .replace(/\s+(in (this|the) match|so far|today)$/, "");
+  const named = players.filter((name) =>
+    name
+      .toLowerCase()
+      .split(" ")
+      .some((part) => new RegExp(`\\b${part}\\b`).test(q)),
+  );
+  const player = named.length === 1 ? named[0] : null;
+  if (player) {
+    const [first, last] = player.toLowerCase().split(" ");
+    q = q.replace(new RegExp(`\\b(${first} ${last}|${first}|${last})\\b`), "@");
+  }
+  const rules = [
     [/^(what is |what's )?the score$/, "score"],
     [/^(who is |who's )?the top scorer$/, "top_scorer"],
     [/^(who is |who's )?the best bowler$/, "best_bowler"],
     [/^(what is |what's )?the run rate$/, "run_rate"],
+    [/^how many sixes( have been hit| were hit| are there)?$/, "sixes"],
+    [/^how many fours( have been hit| were hit| are there)?$/, "fours"],
+    [/^(what was |what's |who was )?the last wicket$/, "last_wicket"],
+    [
+      /^((what is |what's )?the target|how many runs (are )?(needed|required)( to win)?)$/,
+      "chase",
+    ],
+    [/^how many runs (has|did) @ (score|scored|make|made)$/, "batter_stats"],
+    [/^how many sixes (has|did) @ hit$/, "sixes"],
+    [/^how many fours (has|did) @ hit$/, "fours"],
   ];
-  const found = exact.find(([pattern]) => pattern.test(q));
-  return { intent: found?.[1] ?? "unsupported", player: null, innings: null };
+  const intent =
+    rules.find(([pattern]) => pattern.test(q))?.[1] ?? "unsupported";
+  return { intent, player: q.includes("@") ? player : null, innings: null };
 }
 
 export function answerFromBalls({ intent, player, innings }, balls) {
