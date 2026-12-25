@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
 
 const BUCKETS = ["0-5", "6-10", "11+"];
@@ -17,6 +17,34 @@ export default function PredictionCard({ matchId, latest }) {
   const [picks, setPicks] = useState({}); // over key -> bucket
   const [message, setMessage] = useState({ key: "", text: "" });
   const [sending, setSending] = useState(false);
+  const [history, setHistory] = useState([]);
+  const overKey = latest ? keyOf(latest) : "";
+
+  // reload my picks when a new over starts, which is also when points arrive
+  useEffect(() => {
+    if (!overKey) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const { predictions } = await api(
+          `/matches/${matchId}/predictions/mine`,
+        );
+        if (cancelled) return;
+        setHistory(predictions);
+        const saved = Object.fromEntries(
+          predictions.map((p) => [keyOf(p), p.bucket]),
+        );
+        setPicks((current) => ({ ...current, ...saved }));
+      } catch {
+        // keep what is already on screen; the next over tries again
+      }
+    }, Math.random() * 1500);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [matchId, overKey]);
 
   if (!latest) return null;
 
@@ -66,6 +94,17 @@ export default function PredictionCard({ matchId, latest }) {
             : ""}
       </p>
       {playing && <p>Your pick for this over: {playing}</p>}
+      <ul>
+        {history
+          .filter((p) => p.points !== null)
+          .slice(0, 3)
+          .map((p) => (
+            <li key={keyOf(p)}>
+              Innings {p.innings}, over {p.over}: you picked {p.bucket}, +
+              {p.points}
+            </li>
+          ))}
+      </ul>
     </section>
   );
 }

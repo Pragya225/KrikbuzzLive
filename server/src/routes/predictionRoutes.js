@@ -79,6 +79,18 @@ router.post("/:id/predictions", requireAuth, async (req, res) => {
   });
 });
 
+router.get("/:id/predictions/mine", requireAuth, async (req, res) => {
+  const predictions = await Prediction.find({
+    matchId: req.params.id,
+    userId: req.user.id,
+  })
+    .sort({ createdAt: -1 })
+    .limit(10)
+    .select("-_id cycle innings over bucket points")
+    .lean();
+  res.json({ predictions });
+});
+
 router.get("/:id/leaderboard", async (req, res) => {
   const leaderboard = await Prediction.aggregate([
     { $match: { matchId: req.params.id, points: { $ne: null } } },
