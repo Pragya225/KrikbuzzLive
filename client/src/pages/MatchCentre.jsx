@@ -42,7 +42,6 @@ export default function MatchCentre({ matchId }) {
           `${latest.cycle}-${latest.innings}-${latest.over}-${balls.filter((b) => b.wicket).length}`
         }
       />
-      ;
       <BallFeed balls={balls} />
     </>
   );
