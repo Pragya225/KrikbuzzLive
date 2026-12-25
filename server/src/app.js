@@ -5,6 +5,7 @@ import matchRoutes from "./routes/matchRoutes.js";
 import predictionRoutes from "./routes/predictionRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import askRoutes from "./routes/askRoutes.js";
+import path from "node:path";
 
 const app = express();
 
@@ -20,6 +21,14 @@ app.use("/api/matches", matchRoutes);
 app.use("/api/matches", predictionRoutes);
 app.use("/api/matches", chatRoutes);
 app.use("/api/matches", askRoutes);
+
+const clientDist = path.join(import.meta.dirname, "../../client/dist");
+app.use(express.static(clientDist));
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api")) return next();
+  res.sendFile(path.join(clientDist, "index.html"), (err) => err && next(err));
+});
+
 app.use((err, req, res, next) => {
   const status = err.status || 500;
   if (status === 500) console.error(err);
