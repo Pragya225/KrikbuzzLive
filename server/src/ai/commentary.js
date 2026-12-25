@@ -85,7 +85,10 @@ export function isGrounded(line, ball) {
     return false;
   }
   if (![4, 6].includes(ball.runs) && /\bboundary\b/i.test(line)) return false;
-  if (ball.runs !== 6 && /\b(maximum|over the ropes)\b/i.test(line))
+  if (
+    ball.runs !== 6 &&
+    /\b(maximum|over the (ropes|fence)|into the (stands|crowd))\b/i.test(line)
+  )
     return false;
   if (ball.wicket?.kind !== "bowled" && /\bbowled (him|her)\b/i.test(line))
     return false;
