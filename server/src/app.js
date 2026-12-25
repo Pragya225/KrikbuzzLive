@@ -6,6 +6,7 @@ import predictionRoutes from "./routes/predictionRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import askRoutes from "./routes/askRoutes.js";
 import path from "node:path";
+import passwordRoutes from "./routes/passwordRoutes.js";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 app.use("/api/auth", authRoutes);
+app.use("/api/auth", passwordRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/matches", predictionRoutes);
 app.use("/api/matches", chatRoutes);

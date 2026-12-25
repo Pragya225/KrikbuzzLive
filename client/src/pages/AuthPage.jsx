@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../context/useAuth.js";
+import { api } from "../api/client.js";
 
 export default function AuthPage() {
   const { login, signup } = useAuth();
@@ -12,6 +13,7 @@ export default function AuthPage() {
     handleSubmit,
     setError,
     clearErrors,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm({ shouldUnregister: true });
 
@@ -32,9 +34,18 @@ export default function AuthPage() {
   }
 
   // TODO: replace with the email reset flow
-  function forgotPassword() {
+  async function forgotPassword() {
     clearErrors();
-    setNotice("Password reset is not available yet.");
+    setNotice("");
+    try {
+      const data = await api("/auth/forgot-password", {
+        method: "POST",
+        body: { email: getValues("email") },
+      });
+      setNotice(data.message);
+    } catch (err) {
+      setError("root", { message: err.message });
+    }
   }
 
   // props that connect an input to its error message for screen readers

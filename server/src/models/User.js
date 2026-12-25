@@ -12,6 +12,9 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ["fan", "admin"], default: "fan" },
+    resetTokenHash: { type: String, select: false },
+    resetExpires: { type: Date, select: false },
+    passwordChangedAt: { type: Date },
   },
   { timestamps: true },
 );
