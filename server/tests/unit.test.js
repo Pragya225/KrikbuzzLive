@@ -6,6 +6,7 @@ import { bucketFor, pointsFor } from "../src/services/scoring.js";
 import { generateMatch } from "../src/simulator/script.js";
 import { answerFromBalls, classifyByKeywords, REFUSAL } from "../src/ai/ask.js";
 import { isGrounded } from "../src/ai/commentary.js";
+import { isAbusive } from "../src/ai/moderation.js";
 
 const ball = (extra = {}) => ({
   innings: 1,
@@ -78,4 +79,10 @@ test("commentary that goes beyond the ball data is rejected", () => {
   assert.equal(isGrounded("A huge six!", dot), false);
   assert.equal(isGrounded("Arjun Rao bowls a dot.", dot), false);
   assert.equal(isGrounded("That takes him to 50.", dot), false);
+});
+
+test("disguised abuse and threats are blocked", async () => {
+  for (const text of ["f u c k you", "fuuuck", "chutia", "go die"]) {
+    assert.equal(await isAbusive(text), true, text);
+  }
 });

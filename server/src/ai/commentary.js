@@ -24,8 +24,8 @@ const cache = new Map(); // position in script -> AI line
 const batches = new Map(); // batch number -> promise
 
 const SYSTEM_PROMPT = `You are a cricket commentator.
-You get a JSON array of balls. Reply with ONLY a JSON array of strings:
-one lively line of at most 20 words for each ball, in the same order.
+You get a JSON array of balls. Reply with ONLY a JSON array of objects {"i": number, "line": string},
+one for each ball with the same i, each line lively and at most 20 words.
 The bowler delivers the ball and the batter faces it; never swap them.
 Use only the facts given for that ball. Never mention the score, totals, milestones,
 earlier balls, field positions of other players, or any other player's name.`;
@@ -84,6 +84,13 @@ export function isGrounded(line, ball) {
   ) {
     return false;
   }
+  if (![4, 6].includes(ball.runs) && /\bboundary\b/i.test(line)) return false;
+  if (ball.runs !== 6 && /\b(maximum|over the ropes)\b/i.test(line))
+    return false;
+  if (ball.wicket?.kind !== "bowled" && /\bbowled (him|her)\b/i.test(line))
+    return false;
+  if (/\b(third|another|in a row|consecutive|maiden)\b/i.test(line))
+    return false;
   return true;
 }
 
@@ -120,17 +127,17 @@ async function generateBatch(number) {
 
   const reply = await askLLM({
     system: SYSTEM_PROMPT,
-    user: JSON.stringify(balls.map(facts)),
+    user: JSON.stringify(balls.map((ball, i) => ({ i, ...facts(ball) }))),
     maxTokens: 1200,
     timeoutMs: 10000,
   });
   const lines = JSON.parse(
     reply.slice(reply.indexOf("["), reply.lastIndexOf("]") + 1),
   );
-  if (lines.length !== balls.length) throw new Error("Wrong number of lines");
 
   balls.forEach((ball, i) => {
-    if (isGrounded(lines[i], ball)) cache.set(start + i, lines[i].trim());
+    const line = lines.find((item) => item?.i === i)?.line;
+    if (isGrounded(line, ball)) cache.set(start + i, line.trim());
   });
 
   const writes = balls
