@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/useAuth.js";
 
 // refreshKey changes when a new over starts, which is when points change
 export default function Leaderboard({ matchId, refreshKey }) {

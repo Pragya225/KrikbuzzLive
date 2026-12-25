@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, setToken, getToken } from "../api/client.js";
+import { AuthContext } from "./useAuth.js";
 
-const AuthContext = createContext(null);
 const USER_KEY = "krikbuzz_user";
 
 function loadUser() {
@@ -51,5 +51,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-
-export const useAuth = () => useContext(AuthContext);

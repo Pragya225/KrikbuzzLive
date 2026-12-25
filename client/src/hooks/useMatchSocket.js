@@ -118,9 +118,6 @@ export function useMatchSocket(matchId) {
     window.addEventListener("offline", goOffline);
     window.addEventListener("online", goOnline);
 
-    setStatus("loading");
-    setBalls([]);
-    setChat([]);
     start();
 
     return () => {
@@ -131,5 +128,12 @@ export function useMatchSocket(matchId) {
     };
   }, [matchId, attempt]);
 
-  return { balls, chat, status, retry: () => setAttempt((n) => n + 1) };
+  function retry() {
+    setStatus("loading");
+    setBalls([]);
+    setChat([]);
+    setAttempt((n) => n + 1);
+  }
+
+  return { balls, chat, status, retry };
 }
