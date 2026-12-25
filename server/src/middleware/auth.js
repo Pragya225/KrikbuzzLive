@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 
 export function requireAuth(req, res, next) {
   const [type, token] = (req.headers.authorization || "").split(" ");
@@ -16,10 +17,9 @@ export function requireAuth(req, res, next) {
   }
 }
 
-// hamesha requireAuth ke BAAD lagana
-export function requireAdmin(req, res, next) {
-  if (req.user?.role !== "admin") {
+export async function requireAdmin(req, res, next) {
+  const user = await User.findById(req.user.id).select("role").lean();
+  if (user?.role !== "admin")
     return res.status(403).json({ error: "Admin only" });
-  }
   next();
 }

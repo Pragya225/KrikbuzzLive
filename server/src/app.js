@@ -8,6 +8,7 @@ import askRoutes from "./routes/askRoutes.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.use(cors());
 app.use(express.json({ limit: "10kb" }));
 

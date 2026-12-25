@@ -5,6 +5,9 @@ import User from "../models/User.js";
 
 const router = Router();
 
+const failures = new Map(); // "ip|email" -> times of failed logins
+const WINDOW = 15 * 60 * 1000;
+
 function sendAuth(res, status, user) {
   const token = jwt.sign(
     { id: user.id, role: user.role },
@@ -28,6 +31,9 @@ router.post("/signup", async (req, res) => {
     ![email, password, name].every((v) => typeof v === "string" && v.trim())
   ) {
     return res.status(400).json({ error: "name, email, password required" });
+  }
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+    return res.status(400).json({ error: "Enter a valid email" });
   }
   if (password.length < 6) {
     return res
@@ -55,14 +61,25 @@ router.post("/login", async (req, res) => {
   if (typeof email !== "string" || typeof password !== "string") {
     return res.status(400).json({ error: "email, password required" });
   }
-
+  const key = `${req.ip}|${email.trim().toLowerCase()}`;
+  const recent = (failures.get(key) ?? []).filter(
+    (t) => Date.now() - t < WINDOW,
+  );
+  if (recent.length >= 5) {
+    return res
+      .status(429)
+      .json({ error: "Too many failed attempts. Try again later." });
+  }
   const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
     "+passwordHash",
   );
   const ok = user && (await bcrypt.compare(password, user.passwordHash));
 
-  // dono case mein same message, taaki pata na chale email registered hai ya nahi
-  if (!ok) return res.status(401).json({ error: "Invalid email or password" });
+  if (!ok) {
+    failures.set(key, [...recent, Date.now()]);
+    return res.status(401).json({ error: "Invalid email or password" });
+  }
+  failures.delete(key);
 
   sendAuth(res, 200, user);
 });
