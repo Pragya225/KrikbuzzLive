@@ -2,13 +2,18 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { api } from "../api/client.js";
 
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
 export default function AskMatch({ matchId }) {
   const [result, setResult] = useState(null); // { question, answer }
+  const [listening, setListening] = useState(false);
   const {
     register,
     handleSubmit,
     setError,
     clearErrors,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({ defaultValues: { question: "" } });
 
@@ -26,6 +31,20 @@ export default function AskMatch({ matchId }) {
     } catch (err) {
       setError("root", { message: err.message });
     }
+  }
+  function listen() {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.onresult = (event) => {
+      setValue("question", event.results[0][0].transcript);
+      handleSubmit(ask)();
+    };
+    recognition.onerror = () =>
+      setError("root", { message: "Could not hear you. Try again or type." });
+    recognition.onend = () => setListening(false);
+    clearErrors();
+    setListening(true);
+    recognition.start();
   }
 
   return (
@@ -47,6 +66,34 @@ export default function AskMatch({ matchId }) {
         <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Asking..." : "Ask"}
         </button>
+        {SpeechRecognition && (
+          <button
+            type="button"
+            onClick={listen}
+            disabled={listening || isSubmitting}
+            aria-label="Ask by voice"
+          >
+            {listening ? (
+              "Listening..."
+            ) : (
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0" />
+                <path d="M12 18v4M8 22h8" />
+              </svg>
+            )}
+          </button>
+        )}
       </form>
 
       <div role="status">
