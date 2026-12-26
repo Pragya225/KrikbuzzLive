@@ -9,10 +9,10 @@ The demo match (`demo`) is played by a built-in ball simulator, one ball every 2
 
 ## Test logins
 
-| Role  | Email                 | Password         |
-| ----- | --------------------- | ---------------- |
-| Fan   | `fan@krikbuzz.test`   | `KrikFan@2027`   |
-| Admin | `admin@krikbuzz.test` | `KrikAdmin@2027` |
+| Role  | Email                | Password       |
+| ----- | -------------------- | -------------- |
+| Fan   | `fan@krikbuzz.test`  | `KrikFan@2027` |
+| Admin | `admin@krikbuzz.com` | `Admin@225`    |
 
 These are demo-only accounts. The admin role can only bowl the next ball
 (`POST /api/matches/demo/simulate`).

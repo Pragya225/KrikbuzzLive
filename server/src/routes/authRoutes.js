@@ -23,10 +23,10 @@ function sendAuth(res, status, user) {
 }
 
 router.post("/signup", async (req, res) => {
-  // role jaan-boojh kar nahi le rahe, warna koi bhi admin ban jayega
+  // role is never read from the request, or anyone could become admin
   const { email, password, name } = req.body ?? {};
 
-  // type check: {"$ne": null} jaise objects (NoSQL injection) yahin ruk jayenge
+  // type check stops objects like {"$ne": null} (NoSQL injection)
   if (
     ![email, password, name].every((v) => typeof v === "string" && v.trim())
   ) {
@@ -52,7 +52,7 @@ router.post("/signup", async (req, res) => {
     if (err.name === "ValidationError") {
       return res.status(400).json({ error: err.message });
     }
-    throw err; // Express 5 ise khud error handler tak bhej deta hai
+    throw err; // Express 5 passes this to the error handler
   }
 });
 
