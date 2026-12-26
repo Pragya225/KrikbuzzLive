@@ -166,26 +166,32 @@ server/src/    routes, models, middleware, realtime, simulator, services, ai
 server/tests/  unit and contract tests
 ```
 
-## AI usage log
+## AI Usage Log
 
-**AI used to build the project:** Claude (Anthropic), as a coding assistant.
+**AI tool used:** Claude (Anthropic), as a coding assistant.
 
-| Stage                  | How AI was used                                                     | My part                                                      |
-| ---------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Planning               | Analysed the brief, proposed the architecture and file list         | Chose MERN, built in small steps                             |
-| Server and client code | Generated most of the code, a few files at a time                   | Added it to the project, ran and tested each step, committed |
-| Debugging              | Explained errors (lint, proxy, LLM rate limits) and suggested fixes | Reproduced the errors and applied the fixes                  |
-| UI                     | Suggested the CSS and two-column layout                             | Checked it in the browser                                    |
-| Deployment             | Gave the Render and Mailjet steps                                   | Set up the accounts and keys, deployed                       |
-| Docs                   | Drafted README and ARCHITECTURE from the code                       | Reviewed them                                                |
+| Stage | How AI was used | My contribution |
+|---|---|---|
+| Planning & architecture | Analysed requirements and suggested designs. | Prioritised features and finalised architecture and technical choices. |
+| Development | Generated server, client and integration code. | Guided implementation, reviewed code and integrated modules. |
+| Debugging | Explained errors and suggested fixes. | Investigated issues, applied fixes and verified results. |
+| Testing | Suggested test cases and helped debug failures. | Ran unit and contract tests and validated application behaviour. |
+| UI & deployment | Suggested layouts and deployment steps. | Refined UI, configured services and deployed the application. |
+| Documentation | Drafted README and architecture docs. | Reviewed and corrected them for technical accuracy. |
 
-**Where AI output was wrong and had to be fixed**
+**Overall:** I used AI to accelerate development, while taking ownership
+of planning, technical decisions, architecture, integration, debugging,
+testing and final delivery.
 
-- AI commentary described the batter as the bowler, and a four as going "over the fence".
-  Code checks were added to reject such lines.
-- Commentary requests hit the LLM rate limit (429). Lines are now batched and saved, with a
-  fallback provider.
-- Matching batch replies by line count failed. Each line is now matched by an index.
+
+### Where AI Output Was Wrong and Had to Be Fixed
+
+- **Incorrect cricket context:** AI commentary confused batter and bowler roles and described a four as going "over the fence". Added role-swap and phrase checks in `isGrounded`, with template fallback.
+- **Too many LLM calls:** Commentary requests hit rate limits (429). Implemented 10-ball batching, saved generated lines in MongoDB and added Gemini fallback.
+- **Batch response mismatch:** Expected one line per ball, causing line-count errors. Added ball indices to match each response with its original delivery.
+- **Old tokens remained valid:** Previously issued tokens could still access accounts after a password reset. Added `passwordChangedAt` validation to reject older tokens.
+- **Disguised abusive words:** Variations like `f u c k` and `fuuuck` could bypass moderation. Added text normalisation before blocked-word matching.
+- **LLM dependency in Ask Match:** Basic questions could fail when the LLM was unavailable. Added keyword-based fallback for supported questions.
 
 **AI inside the product:** Groq, with Gemini as fallback, for commentary, question
 classification and chat moderation.
